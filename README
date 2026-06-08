@@ -1,0 +1,24 @@
+# Hospital Dashboards
+
+Plataforma de dashboards hospitalares desenvolvida com:
+
+- Django
+- Oracle Database
+- React
+- Vite
+
+## Instalação Backend
+
+pip install -r requirements.txt
+
+## Instalação Frontend
+
+npm install
+
+## Execução Backend
+
+python manage.py runserver
+
+## Execução Frontend
+
+npm run dev

@@ -1,0 +1,21 @@
+# Python
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+
+# Banco local
+backend/db.sqlite3
+
+# Variáveis de ambiente
+.env
+
+# React
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log

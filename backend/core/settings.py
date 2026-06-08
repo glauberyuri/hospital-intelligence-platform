@@ -76,7 +76,7 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.oracle",
         "NAME": "172.17.3.88:1521/mvhtml_mvhtml_pdb1.paas.oracle.com",
-        "USER": "DBAMV",
-        "PASSWORD": "MaMa999a",
+        "USER": "usuario",
+        "PASSWORD": "senha",
     }
 }
