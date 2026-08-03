@@ -12,7 +12,7 @@ SECRET_KEY = 'django-insecure-u$#yo(s)!w7^it5@&p&@um8^6)ev38ja7u*tg&2dj=oug!1922
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    "10.0.10.254",
+    "192.168.49.3",
     "localhost",
     "127.0.0.1",
 ]
@@ -41,15 +41,18 @@ TEMPLATES = [
 ]
 
 INSTALLED_APPS = [
+    "daphne",
+
     "django.contrib.admin",
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
 
     "corsheaders",
     "rest_framework",
+    "channels",
     "dashboards",
 ]
 
@@ -66,17 +69,36 @@ MIDDLEWARE = [
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://10.0.10.254:5173",
+    "http://192.168.49.3:5173",
 ]
 
 ROOT_URLCONF = 'core.urls'
+
+ASGI_APPLICATION = "core.asgi.application"
 
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.oracle",
         "NAME": "172.17.3.88:1521/mvhtml_mvhtml_pdb1.paas.oracle.com",
-        "USER": "usuario",
-        "PASSWORD": "senha",
+        "USER": "DBAMV",
+        "PASSWORD": "MaMa999a",
     }
+}
+
+CHANNEL_LAYERS = {
+
+    "default": {
+
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+
+        "CONFIG": {
+
+            "hosts": [
+                ("127.0.0.1", 6379)
+            ]
+
+        }
+
+    }
+
 }

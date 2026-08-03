@@ -256,105 +256,158 @@ FROM (
 WHERE ROWNUM <= 3
 """
 
-SQL_ATENDIMENTOS_AGUARDANDO = """
-SELECT *
-FROM (
-    SELECT
-        pac.nm_paciente AS paciente,
-        p.cd_atendimento AS codigo,
-        NVL(conv.nm_convenio, 'Não informado') AS convenio,
-        ROUND((SYSDATE - p.hr_ped_lab) * 1440) AS espera_min,
-        NVL(ui.ds_unid_int, 'Laboratório') AS local,
-        i.cd_itped_lab,
-        i.cd_exa_lab
-    FROM dbamv.ped_lab p
-    JOIN dbamv.itped_lab i
-        ON i.cd_ped_lab = p.cd_ped_lab
-    JOIN dbamv.atendime a
-        ON a.cd_atendimento = p.cd_atendimento
-    JOIN dbamv.paciente pac
-        ON pac.cd_paciente = a.cd_paciente
-    LEFT JOIN dbamv.convenio conv
-        ON conv.cd_convenio = a.cd_convenio
-    LEFT JOIN dbamv.leito l
-        ON l.cd_leito = a.cd_leito
-    LEFT JOIN dbamv.unid_int ui
-        ON ui.cd_unid_int = l.cd_unid_int
-    WHERE p.tp_solicitacao IN ('R','U','E')
-      AND p.dt_pedido >= TRUNC(SYSDATE) - 2
-      AND NOT EXISTS (
-          SELECT 1
-          FROM dbamv.amostra_exa_lab ax
-          JOIN dbamv.amostra am
-              ON am.cd_amostra = ax.cd_amostra
-          WHERE ax.cd_itped_lab = i.cd_itped_lab
-            AND am.dt_coleta IS NOT NULL
-      )
-    ORDER BY espera_min DESC
-)
-"""
+SQL_ATENDIMENTOS_ADULTO = """
+SELECT
+    p.cd_ped_lab,
+    pac.nm_paciente AS paciente,
+    a.cd_atendimento AS codigo,
+    NVL(conv.nm_convenio,'Não informado') AS convenio,
 
-SQL_ATENDIMENTOS_EM_ATENDIMENTO = """
-SELECT *
-FROM (
-    SELECT
-        pac.nm_paciente AS paciente,
-        p.cd_atendimento AS codigo,
-        NVL(conv.nm_convenio, 'Não informado') AS convenio,
-        ROUND((SYSDATE - MAX(am.dt_coleta)) * 1440) AS tempo_min,
-        'Laboratório' AS atendente,
-        i.cd_itped_lab,
-        i.cd_exa_lab
-    FROM dbamv.ped_lab p
-    JOIN dbamv.itped_lab i
-        ON i.cd_ped_lab = p.cd_ped_lab
-    JOIN dbamv.atendime a
-        ON a.cd_atendimento = p.cd_atendimento
-    JOIN dbamv.paciente pac
-        ON pac.cd_paciente = a.cd_paciente
+    'PS ADULTO / TRAUMA' AS setor,
+
+    prest.nm_prestador AS medico,
+
+    TO_CHAR(p.hr_ped_lab,'HH24:MI') AS horario,
+
+    ROUND((SYSDATE-p.hr_ped_lab)*1440) tempo
+
+FROM dbamv.ped_lab p
+
+JOIN dbamv.atendime a
+    ON a.cd_atendimento=p.cd_atendimento
+
+JOIN dbamv.paciente pac
+    ON pac.cd_paciente=a.cd_paciente
+
+LEFT JOIN dbamv.convenio conv
+    ON conv.cd_convenio=a.cd_convenio
+
+LEFT JOIN dbamv.prestador prest
+    ON prest.cd_prestador=p.cd_prestador
+
+WHERE p.dt_pedido>=TRUNC(SYSDATE)
+
+AND a.cd_ori_ate=1
+
+AND NOT EXISTS(
+
+    SELECT 1
+
+    FROM dbamv.itped_lab i
     JOIN dbamv.amostra_exa_lab ax
-        ON ax.cd_itped_lab = i.cd_itped_lab
+        ON ax.cd_itped_lab=i.cd_itped_lab
     JOIN dbamv.amostra am
-        ON am.cd_amostra = ax.cd_amostra
-    LEFT JOIN dbamv.convenio conv
-        ON conv.cd_convenio = a.cd_convenio
-    WHERE p.tp_solicitacao IN ('R','U','E')
-      AND p.dt_pedido >= TRUNC(SYSDATE) - 2
-      AND am.dt_coleta IS NOT NULL
-      AND i.dt_assinado IS NULL
-    GROUP BY
-        pac.nm_paciente,
-        p.cd_atendimento,
-        conv.nm_convenio,
-        i.cd_itped_lab,
-        i.cd_exa_lab
-    ORDER BY tempo_min DESC
+        ON am.cd_amostra=ax.cd_amostra
+
+    WHERE i.cd_ped_lab=p.cd_ped_lab
+    AND am.dt_coleta IS NOT NULL
+
 )
+
+ORDER BY p.hr_ped_lab
 """
 
-SQL_ATENDIMENTOS_FINALIZADOS = """
-SELECT *
-FROM (
-    SELECT
-        pac.nm_paciente AS paciente,
-        p.cd_atendimento AS codigo,
-        NVL(conv.nm_convenio, 'Não informado') AS convenio,
-        ROUND((i.dt_assinado - p.hr_ped_lab) * 1440) AS duracao_min,
-        'Laboratório' AS atendente,
-        i.cd_itped_lab,
-        i.cd_exa_lab
-    FROM dbamv.ped_lab p
-    JOIN dbamv.itped_lab i
-        ON i.cd_ped_lab = p.cd_ped_lab
-    JOIN dbamv.atendime a
-        ON a.cd_atendimento = p.cd_atendimento
-    JOIN dbamv.paciente pac
-        ON pac.cd_paciente = a.cd_paciente
-    LEFT JOIN dbamv.convenio conv
-        ON conv.cd_convenio = a.cd_convenio
-    WHERE p.tp_solicitacao IN ('R','U','E')
-      AND p.dt_pedido >= TRUNC(SYSDATE) - 2
-      AND i.dt_assinado IS NOT NULL
-    ORDER BY i.dt_assinado DESC
+SQL_ATENDIMENTOS_MATERNO_INFANTIL = """
+SELECT
+    p.cd_ped_lab,
+    pac.nm_paciente AS paciente,
+    a.cd_atendimento AS codigo,
+    NVL(conv.nm_convenio,'Não informado') AS convenio,
+
+    'PS MATERNO / INFANTIL' AS setor,
+
+    prest.nm_prestador AS medico,
+
+    TO_CHAR(p.hr_ped_lab,'HH24:MI') AS horario,
+
+    ROUND((SYSDATE-p.hr_ped_lab)*1440) tempo
+
+FROM dbamv.ped_lab p
+
+JOIN dbamv.atendime a
+    ON a.cd_atendimento=p.cd_atendimento
+
+JOIN dbamv.paciente pac
+    ON pac.cd_paciente=a.cd_paciente
+
+LEFT JOIN dbamv.convenio conv
+    ON conv.cd_convenio=a.cd_convenio
+
+LEFT JOIN dbamv.prestador prest
+    ON prest.cd_prestador=p.cd_prestador
+
+WHERE p.dt_pedido>=TRUNC(SYSDATE)
+
+AND a.cd_ori_ate IN (15,16)
+
+AND NOT EXISTS(
+
+    SELECT 1
+
+    FROM dbamv.itped_lab i
+    JOIN dbamv.amostra_exa_lab ax
+        ON ax.cd_itped_lab=i.cd_itped_lab
+    JOIN dbamv.amostra am
+        ON am.cd_amostra=ax.cd_amostra
+
+    WHERE i.cd_ped_lab=p.cd_ped_lab
+    AND am.dt_coleta IS NOT NULL
+
 )
+
+ORDER BY p.hr_ped_lab
+"""
+
+SQL_NOTIFICACOES = """
+SELECT
+
+    p.cd_ped_lab,
+
+    pac.nm_paciente AS paciente,
+
+    CASE
+        WHEN a.cd_ori_ate = 1 THEN 'PS ADULTO'
+        WHEN a.cd_ori_ate IN (15,16) THEN 'PS MATERNO / INFANTIL'
+        WHEN a.cd_ori_ate = 17 THEN 'PS ORTOPEDIA'
+    END AS setor,
+
+    prest.nm_prestador AS medico,
+
+    TO_CHAR(p.hr_ped_lab,'HH24:MI') AS horario,
+
+    p.hr_ped_lab
+
+FROM dbamv.ped_lab p
+
+JOIN dbamv.atendime a
+    ON a.cd_atendimento = p.cd_atendimento
+
+JOIN dbamv.paciente pac
+    ON pac.cd_paciente = a.cd_paciente
+
+LEFT JOIN dbamv.prestador prest
+    ON prest.cd_prestador = p.cd_prestador
+
+WHERE p.hr_ped_lab >= (SYSDATE - (50/1440))
+
+  AND a.cd_ori_ate IN (1,15,16,17)
+
+  AND NOT EXISTS (
+
+        SELECT 1
+
+        FROM dbamv.itped_lab i
+
+        JOIN dbamv.amostra_exa_lab ax
+            ON ax.cd_itped_lab = i.cd_itped_lab
+
+        JOIN dbamv.amostra am
+            ON am.cd_amostra = ax.cd_amostra
+
+        WHERE i.cd_ped_lab = p.cd_ped_lab
+          AND am.dt_coleta IS NOT NULL
+
+  )
+
+ORDER BY p.hr_ped_lab ASC
 """

@@ -7,7 +7,6 @@ import { useAutoScale } from "../../hooks/useAutoScale";
 
 export function DashboardLayout({ children }) {
   const stageRef = useAutoScale(1920, 1080);
-
   return (
     <div className="fixed inset-0 bg-background overflow-hidden">
       <div

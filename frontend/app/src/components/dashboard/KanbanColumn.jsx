@@ -34,34 +34,20 @@ export function KanbanColumn({ title, tone = "info", count = 0, items = [] }) {
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-hidden p-2 grid grid-cols-1 gap-2 content-start">
+      <div className="p-2 grid grid-cols-2 gap-2">
 
-        {items.slice(0, 2).map((it, i) => (
+        {items.slice(0, 4).map((it, i) => (
           <div
             key={i}
             className="rounded-md bg-background/40 border border-border px-3 py-2 flex flex-col gap-1"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-xs truncate">
-                {it.paciente} - Atendimento: {it.codigo}
+                {it.paciente} 
               </span>
 
               <span className={cn("text-xs font-bold tabular-nums", t.text)}>
-                {(() => {
-                  const dias = Math.floor(it.tempo / 1440)
-                  const horas = Math.floor((it.tempo % 1440) / 60)
-                  const minutos = it.tempo % 60
-
-                  if (dias > 0) {
-                    return `${dias}d ${horas}h ${minutos}m`
-                  }
-
-                  if (horas > 0) {
-                    return `${horas}h ${minutos}m`
-                  }
-
-                  return `${minutos}m`
-                })()}
+                Atendimento: {it.codigo}
               </span>
             </div>
 
@@ -80,12 +66,6 @@ export function KanbanColumn({ title, tone = "info", count = 0, items = [] }) {
         {items.length === 0 && (
           <div className="flex items-center justify-center h-full text-muted-foreground text-xs">
             Nenhum paciente
-          </div>
-        )}
-
-        {items.length > 2 && (
-          <div className="text-center text-xs font-semibold text-muted-foreground">
-            +{items.length - 2} na fila
           </div>
         )}
       </div>
